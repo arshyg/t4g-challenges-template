@@ -1,0 +1,25 @@
+name: Submission check
+
+# Runs check.py on every challenge folder you've changed, so a ✓ or ✗ shows next to
+# each commit. It reads your files without running them and needs no API key.
+# A ✗ means the daily grader can't score that challenge yet.
+
+on:
+  push:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0   # --changed compares against the repo's first commit
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install pyyaml
+      - run: python check.py --changed
