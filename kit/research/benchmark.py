@@ -224,8 +224,12 @@ def evaluate_predictions(gold_data: List[Dict[str, Any]], predictions: Dict[str,
         # answer earns 20/20 here).
         distractor_pts = max(0.0, (1.0 - evi_metrics["distractor_rate"]) * 20.0) if clean_cites else 0.0
 
-        # 4. Contract Integrity (15 pts)
-        contract_pts, errors = check_contract_and_integrity(pred, all_docs)
+        # 4. Contract Integrity (15 pts). No prediction at all (the agent crashed or timed
+        # out) earns nothing here; otherwise the empty stand-in above would pass the contract.
+        if qid in predictions:
+            contract_pts, errors = check_contract_and_integrity(pred, all_docs)
+        else:
+            contract_pts, errors = 0.0, ["No prediction (the agent crashed, timed out or skipped this question)"]
 
         sample_total = answer_pts + evidence_pts + distractor_pts + contract_pts
 

@@ -77,9 +77,8 @@ def main():
             print(f"  -> Answer: {str(pred.get('final_answer'))[:60]}")
             print(f"  -> Citations: {pred.get('supporting_evidence')}")
         except Exception as e:  # keep going so one bad question doesn't lose the rest
-            print(f"  -> Error on {qid}: {e}")
-            predictions[qid] = {"final_answer": "Error during execution", "supporting_evidence": [],
-                                "reasoning_chain": str(e), "confidence": 0.0}
+            # Left out of the predictions, so it scores 0 here exactly as it would when graded.
+            print(f"  -> Error on {qid}: {type(e).__name__}: {e}")
 
     with open(output, "w", encoding="utf-8") as f:
         json.dump(predictions, f, indent=2)
